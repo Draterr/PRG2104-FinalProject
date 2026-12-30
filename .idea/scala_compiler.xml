@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ScalaCompilerConfiguration">
+    <option name="separateProdTestSources" value="true" />
+    <profile name="sbt 1" modules="PRG2104-FInalProject,PRG2104-FInalProject.main,PRG2104-FInalProject.test" />
+  </component>
+</project>
