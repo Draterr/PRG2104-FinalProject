@@ -3,6 +3,7 @@ package foodrescue.model
 
 import foodrescue.model.AppError.InvalidOperation
 import foodrescue.model.Status.*
+import foodrescue.model.ListingAction.*
 import java.time.LocalDateTime
 
 // ai-assisted: #6
@@ -21,8 +22,8 @@ class StatusSuite extends munit.FunSuite:
     assertEquals(Available.expire(), Right(Expired))
 
   test("Available refuses cancel and collect"):
-    assertEquals(Available.cancel(), Left(InvalidOperation("cancel", "Available")))
-    assertEquals(Available.collect(), Left(InvalidOperation("collect", "Available")))
+    assertEquals(Available.cancel(), Left(InvalidOperation(Cancel, "Available")))
+    assertEquals(Available.collect(), Left(InvalidOperation(Collect, "Available")))
 
   test("Claimed can be cancelled, which makes it available again"):
     assertEquals(Claimed(pickup).cancel(), Right(Available))
@@ -34,7 +35,7 @@ class StatusSuite extends munit.FunSuite:
     assertEquals(Claimed(pickup).expire(), Right(Expired))
 
   test("Claimed refuses a second claim"):
-    assertEquals(Claimed(pickup).claim(otherPickup), Left(InvalidOperation("claim", "Claimed")))
+    assertEquals(Claimed(pickup).claim(otherPickup), Left(InvalidOperation(Claim, "Claimed")))
 
   test("Collected refuses every move"):
     assertRefusesEverything(Collected(pickup))
@@ -47,7 +48,7 @@ class StatusSuite extends munit.FunSuite:
     assertEquals(message, Left("You can't cancel a listing that is Collected."))
 
   private def assertRefusesEverything(status: Status): Unit =
-    assertEquals(status.claim(pickup), Left(InvalidOperation("claim", status.name)))
-    assertEquals(status.cancel(), Left(InvalidOperation("cancel", status.name)))
-    assertEquals(status.collect(), Left(InvalidOperation("collect", status.name)))
-    assertEquals(status.expire(), Left(InvalidOperation("expire", status.name)))
+    assertEquals(status.claim(pickup), Left(InvalidOperation(Claim, status.name)))
+    assertEquals(status.cancel(), Left(InvalidOperation(Cancel, status.name)))
+    assertEquals(status.collect(), Left(InvalidOperation(Collect, status.name)))
+    assertEquals(status.expire(), Left(InvalidOperation(Expire, status.name)))

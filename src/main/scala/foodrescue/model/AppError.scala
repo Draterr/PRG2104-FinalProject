@@ -25,5 +25,5 @@ object AppError:
     override def message: String = s"$field: $reason"
 
   /** The listing's current status does not allow this action. */
-  final case class InvalidOperation(action: String, statusName: String) extends AppError:
-    override def message: String = s"You can't $action a listing that is $statusName."
+  final case class InvalidOperation(action: ListingAction, statusName: String) extends AppError:
+    override def message: String = s"You can't ${action.label} a listing that is $statusName."

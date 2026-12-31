@@ -7,26 +7,22 @@ import foodrescue.model.AppError.InvalidOperation
 // why: every move is refused here by default, so each state only writes the moves it allows
 /** The stage a listing is at (State pattern). A move returns the next status, or an error if refused. */
 sealed trait Status:
-  private val claimedStatus = "claim"
-  private val cancelStatus = "cancel"
-  private val collectStatus= "collect"
-  private val expireStatus = "expire"
   /** Name shown to users and used in error messages. */
   def name: String
 
   /** A charity reserves the listing. */
-  def claim(pickup: Pickup): Either[AppError, Status] = refuse(claimedStatus)
+  def claim(pickup: Pickup): Either[AppError, Status] = refuse(ListingAction.Claim)
 
   /** The charity gives up its claim. */
-  def cancel(): Either[AppError, Status] = refuse(cancelStatus)
+  def cancel(): Either[AppError, Status] = refuse(ListingAction.Cancel)
 
   /** The food has been picked up. */
-  def collect(): Either[AppError, Status] = refuse(collectStatus)
+  def collect(): Either[AppError, Status] = refuse(ListingAction.Collect)
 
   /** The collect-by time has passed. */
-  def expire(): Either[AppError, Status] = refuse(expireStatus)
+  def expire(): Either[AppError, Status] = refuse(ListingAction.Expire)
 
-  private def refuse(action: String): Either[AppError, Status] =
+  private def refuse(action: ListingAction): Either[AppError, Status] =
     Left(InvalidOperation(action, name))
 
 /** The four states a listing can be in. */
