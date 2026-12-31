@@ -13,8 +13,9 @@ lazy val root = (project in file("."))
   .settings(
     name := "Project_24134157",
     libraryDependencies ++= Seq(
-      "org.scalafx"   %% "scalafx" % "21.0.0-R32",
-      "org.scalameta" %% "munit"   % "1.0.0" % Test
+      "org.scalafx"           %% "scalafx"   % "21.0.0-R32",
+      "com.github.tototoshi"  %% "scala-csv" % "2.0.0",
+      "org.scalameta"         %% "munit"     % "1.0.0" % Test
     ),
     // JavaFX modules incl. FXML
     libraryDependencies ++= Seq("base", "controls", "fxml", "graphics")
