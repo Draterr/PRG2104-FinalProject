@@ -1,38 +1,67 @@
 # Design Doc
 
 ## Architecture
-### Model
-- Code that interacts with the csv file
+Requests go: View → Controller → Service → Model.
+The service then saves through the repository.
+
 ### View
-- Code that alters how the UI changes and look
+- FXML files that define what each screen looks like
+- Contains no logic
+
 ### Controller
-- Code that sits between the model and view, the middleman between the two
+- One controller per FXML view, named after it (`Login.fxml` → `LoginController`)
+- Reads user input, calls a service and shows the result or error
+- Never touches the CSV files
+
+### Service
+- Carries out actions such as posting, claiming and filtering
+- Holds the users and listings in an `ObservableBuffer`, so tables and charts update when the data changes
+- The `service.csv` package has the only code that reads and writes CSV files
+
+### Model
+- The data and its rules, such as `Listing`, `Food` and `Status`
+- Contains the `Repository[T]` trait, which says what can be loaded and saved
+- No file IO and no UI code
 
 ## Features
-- Analytics dashboard - shows the food type that is most common, the stages most food are in and which charity has accepted the most food
-- post surplus food - fill in a short form with the food type, name , quantity, category, pickup address and collect by line
-- browse and filter - users can browse the food surplus listings, and they can filter by different criteria like name, quantity, category, etc
-- claim and schedule pickup - charity can claim a food surplus and schedule with the supplier
-- status tracking - users can track the status of a listing, available → Claimed → Collected or Expired
+- **Post surplus food** - donors fill in a short form with the food name, quantity, category, pickup address and collect-by time
+- **Browse and filter** - users can browse surplus listings and filter them by name, quantity and category
+- **Claim and schedule pickup** - a charity claims a listing and picks a collection time before the collect-by time
+- **Status tracking** - users can follow a listing from Available → Claimed → Collected, or see that it Expired
+- **Analytics dashboard** - live charts showing listings per food category, listings per status and listings accepted per charity
 
-## Key classes and Abstractions
-- User Abstract Class
-- Charity sub Class (User)
-- Donor sub Class (User)
-- Admin sub Class (User)
-- Food Case class
-- Pickup Case Class
-- Listing Case Class
-- Status Sealed trait
-- Category sealed trait
+## Key Classes and Abstractions
+### Model
+- `User` - abstract class
+- `Charity`, `Donor` - subclasses of `User`
+- `Food`, `Pickup`, `Listing` - case classes
+- `Status` - sealed trait, implemented by `Available`, `Claimed`, `Collected` and `Expired`
+- `Category` - enum
+- `Repository[T]` - trait for loading and saving
+
+### Service
+- `UserService` - login and registration
+- `ListingService` - posting, browsing, claiming, cancelling, collecting and expiring
+- `AnalyticsService` - counts for the dashboard charts
+- `CsvUserRepository`, `CsvListingRepository` - implement `Repository[T]`
+
+### Controller
+- `LoginController`, `DonorController`, `CharityController`, `DashboardController`
 
 ## State Pattern
-- Available (When the listing is available to be claimed)
-- Claimed (When the listing has been claimed by a charity)
-- Collected (When the claimed listing has been collected)
-- Expired (When a listing has expired)
-- By using a sealed trait, this ensures the compiler know the states that are available and when a new state is added minimal lines of code  need to be changed
+Each state defines its own allowed moves. The `Status` trait refuses everything else by default.
 
-## Trade off
-- Right now since the listing can only be claimed or unclaimed, a charity might only need 20 units but have to take all 50 now
-- Pick up is now stored in status not listing, so we have to pattern match on the status before we can find the pickup
+| State | claim | cancel | collect | expire |
+|---|---|---|---|---|
+| Available | → Claimed | refused | refused | → Expired |
+| Claimed | refused | → Available | → Collected | → Expired |
+| Collected | refused | refused | refused | refused |
+| Expired | refused | refused | refused | refused |
+
+- Cancelling makes the listing available to other charities again
+- A claimed listing expires if it is not collected by the collect-by time
+- Because `Status` is sealed, the compiler knows every state and can warn us when a pattern match misses one
+
+## Trade-offs
+- **Claiming a whole listing:** this keeps the logic simple and stops two charities claiming the same food. The cost is that a charity needing 20 units must take all 50.
+- **Storing `Pickup` in `Status`:** a listing 't be claimed without a pickup, and an available one can't have a pickup by mistake. The cost is that we must pattern match on the status to reach the pickup.
