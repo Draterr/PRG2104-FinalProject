@@ -2,6 +2,13 @@
 <project version="4">
   <component name="ScalaCompilerConfiguration">
     <option name="separateProdTestSources" value="true" />
-    <profile name="sbt 1" modules="PRG2104-FInalProject,PRG2104-FInalProject.main,PRG2104-FInalProject.test" />
+    <profile name="sbt 1" modules="PRG2104-FInalProject,PRG2104-FInalProject.main,PRG2104-FInalProject.test,Project_24134157" />
+    <profile name="sbt 2" modules="Project_24134157.main,Project_24134157.test">
+      <option name="deprecationWarnings" value="true" />
+      <option name="featureWarnings" value="true" />
+      <parameters>
+        <parameter value="-Wunused:all" />
+      </parameters>
+    </profile>
   </component>
 </project>

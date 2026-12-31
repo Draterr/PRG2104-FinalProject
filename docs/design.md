@@ -1,4 +1,8 @@
 # Design Doc
+Date: 30/12/2026
+Time: 21:05:17
+Revised: 31/12/2026
+
 
 ## Architecture
 Requests go: View → Controller → Service → Model.
@@ -61,7 +65,8 @@ Each state defines its own allowed moves. The `Status` trait refuses everything 
 - Cancelling makes the listing available to other charities again
 - A claimed listing expires if it is not collected by the collect-by time
 - Because `Status` is sealed, the compiler knows every state and can warn us when a pattern match misses one
+- Sealed Trait allows the compiler to check at compile time a set number of cases, preventing external implementation
 
 ## Trade-offs
 - **Claiming a whole listing:** this keeps the logic simple and stops two charities claiming the same food. The cost is that a charity needing 20 units must take all 50.
-- **Storing `Pickup` in `Status`:** a listing 't be claimed without a pickup, and an available one can't have a pickup by mistake. The cost is that we must pattern match on the status to reach the pickup.
+- **Storing `Pickup` in `Status`:** a listing can't be claimed without a pickup, and an available one can't have a pickup by mistake. The cost is that we must pattern match on the status to reach the pickup.

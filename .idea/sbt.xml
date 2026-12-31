@@ -7,11 +7,11 @@
         <option name="externalProjectPath" value="$PROJECT_DIR$" />
         <option name="modules">
           <set>
-            <option value="$PROJECT_DIR$" />
-            <option value="$PROJECT_DIR$/project" />
+            <option value="C:\Users\benpo\Downloads\PRG2104-A2-starter\PRG2104-FinalProject" />
+            <option value="C:\Users\benpo\Downloads\PRG2104-A2-starter\PRG2104-FinalProject\project" />
           </set>
         </option>
-        <option name="sbtVersion" value="2.1.4" />
+        <option name="sbtVersion" value="1.10.7" />
         <option name="separateProdAndTestSourcesIsExplicit" value="true" />
       </SbtProjectSettings>
     </option>
