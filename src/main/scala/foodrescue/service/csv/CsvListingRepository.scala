@@ -15,7 +15,7 @@ class CsvListingRepository(path: String, findUser: Int => Option[User]) extends 
     List("id", "donorId", "food", "quantity", "category", "address", "collectBy", "status", "charityId", "pickupTime")
 
   override protected def toRow(listing: Listing): List[String] =
-    val pickup = pickupOf(listing.status)
+    val pickup = listing.pickup
     List(
       listing.id.toString,
       listing.donor.id.toString,
@@ -42,11 +42,6 @@ class CsvListingRepository(path: String, findUser: Int => Option[User]) extends 
         listing <- Listing.restore(listingId, donor, food, address, deadline, status).toOption
       yield listing
     case _ => None
-
-  private def pickupOf(status: Status): Option[Pickup] = status match
-    case Status.Claimed(pickup) => Some(pickup)
-    case Status.Collected(pickup) => Some(pickup)
-    case Status.Available | Status.Expired => None
 
   // ai-assisted: #10
   // why: Claimed and Collected only match when there is a pickup, so a claimed row without one is refused

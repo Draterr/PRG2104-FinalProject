@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- ai-assisted: #17 -->
+<!-- why: the form keeps its width and the table grows, because the table has the most to show -->
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="foodrescue.controller.DonorController" styleClass="screen">
+    <HBox alignment="CENTER_LEFT" styleClass="row">
+        <Label fx:id="greetingLabel" styleClass="heading"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Log out" onAction="#logOut"/>
+    </HBox>
+    <Label fx:id="statusLabel" wrapText="true" maxWidth="Infinity"/>
+
+    <HBox VBox.vgrow="ALWAYS" styleClass="row">
+        <VBox minWidth="300" maxWidth="300" styleClass="card">
+            <Label text="Post surplus food" styleClass="heading"/>
+            <VBox styleClass="form-group">
+                <Label text="Food name"/>
+                <TextField fx:id="foodNameField" promptText="Bread rolls" onAction="#post"/>
+            </VBox>
+            <HBox styleClass="row">
+                <VBox HBox.hgrow="ALWAYS" styleClass="form-group">
+                    <Label text="Quantity"/>
+                    <TextField fx:id="quantityField" promptText="50" onAction="#post"/>
+                </VBox>
+                <VBox styleClass="form-group">
+                    <Label text="Category"/>
+                    <ComboBox fx:id="categoryBox" minWidth="140"/>
+                </VBox>
+            </HBox>
+            <VBox styleClass="form-group">
+                <Label text="Pickup address"/>
+                <TextField fx:id="addressField" onAction="#post"/>
+            </VBox>
+            <HBox styleClass="row">
+                <VBox HBox.hgrow="ALWAYS" styleClass="form-group">
+                    <Label text="Collect by"/>
+                    <DatePicker fx:id="collectByDate" promptText="Date" maxWidth="Infinity"/>
+                </VBox>
+                <VBox styleClass="form-group">
+                    <Label text="Time"/>
+                    <TextField fx:id="collectByTime" promptText="18:00" prefWidth="80" onAction="#post"/>
+                </VBox>
+            </HBox>
+            <Button text="Post" onAction="#post" styleClass="main-button"/>
+        </VBox>
+
+        <VBox HBox.hgrow="ALWAYS" styleClass="card">
+            <Label text="Your listings" styleClass="heading"/>
+            <TableView fx:id="listingTable" VBox.vgrow="ALWAYS">
+                <placeholder>
+                    <Label text="You haven't posted any food yet."/>
+                </placeholder>
+                <columns>
+                    <TableColumn fx:id="foodColumn" text="Food" prefWidth="150"/>
+                    <TableColumn fx:id="quantityColumn" text="Quantity" prefWidth="100"/>
+                    <TableColumn fx:id="collectByColumn" text="Collect by" prefWidth="150"/>
+                    <TableColumn fx:id="statusColumn" text="Status" prefWidth="100"/>
+                    <TableColumn fx:id="charityColumn" text="Claimed by" prefWidth="150"/>
+                </columns>
+            </TableView>
+            <Button text="Mark as collected" onAction="#markCollected"/>
+        </VBox>
+    </HBox>
+</VBox>

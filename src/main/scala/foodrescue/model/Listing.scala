@@ -29,6 +29,14 @@ final case class Listing private (
   /** Records that the food was picked up. */
   def collect(): Either[AppError, Listing] = moveTo(status.collect())
 
+  // ai-assisted: #17
+  // why: the file, the charts and the screens all need the pickup, so the match on the status is written once here
+  /** Who is collecting this and when, if a charity has claimed or collected it. */
+  def pickup: Option[Pickup] = status match
+    case Status.Claimed(pickup) => Some(pickup)
+    case Status.Collected(pickup) => Some(pickup)
+    case Status.Available | Status.Expired => None
+
   /** Records that the collect-by time passed. */
   def expire(): Either[AppError, Listing] = moveTo(status.expire())
 

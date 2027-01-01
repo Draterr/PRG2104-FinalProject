@@ -1,6 +1,7 @@
 // Poon Chun Lok, 24134157
 package foodrescue.controller
 
+import foodrescue.model.User
 import foodrescue.service.UserService
 import javafx.fxml.FXML
 import javafx.scene.control.{Label, RadioButton, TextField}
@@ -10,7 +11,7 @@ import scalafx.Includes.*
 // ai-assisted: #15
 // why: the controller only reads the form and shows the result, so every rule stays in UserService
 /** Runs Login.fxml, where users log in or register. */
-class LoginController(userService: UserService):
+class LoginController(userService: UserService, openHome: User => Unit):
   import LoginController.*
 
   @FXML private var loginNameField: TextField = uninitialized
@@ -23,7 +24,9 @@ class LoginController(userService: UserService):
   /** Runs when Log in is clicked. */
   @FXML def login(): Unit =
     userService.login(loginNameField.text.value) match
-      case Some(user) => Feedback.showSuccess(statusLabel, s"Welcome, ${user.name}!")
+      case Some(user) =>
+        Feedback.showSuccess(statusLabel, s"Welcome, ${user.name}!")
+        openHome(user)
       case None => Feedback.showError(statusLabel, UnknownUser)
 
   /** Runs when Register is clicked. */
