@@ -36,7 +36,6 @@ final case class Listing private (
     case Status.Claimed(pickup) => Some(pickup)
     case Status.Collected(pickup) => Some(pickup)
     case Status.Available | Status.Expired => None
-
   /** Records that the collect-by time passed. */
   def expire(): Either[AppError, Listing] = moveTo(status.expire())
 

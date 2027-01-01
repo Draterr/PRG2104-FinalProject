@@ -2,7 +2,7 @@
 package foodrescue.service
 
 import foodrescue.model.{AppError, Category, Charity, Donor, Food, Listing, ListingAction, Repository, Status}
-import foodrescue.model.AppError.{ListingNotFound, NotYourListing}
+import foodrescue.model.AppError.{FieldError, ListingNotFound, NotYourListing}
 import java.time.LocalDateTime
 import javafx.collections.FXCollections
 import scalafx.collections.ObservableBuffer
@@ -54,6 +54,7 @@ class ListingService private (
       _ <- expireOverdue()
       listing <- find(id)
       claimed <- listing.claim(charity, time)
+      _ <- checkInFuture(time)
       _ <- replace(claimed)
     yield claimed
 
@@ -91,6 +92,11 @@ class ListingService private (
     case Status.Claimed(pickup) => pickup.charity == charity
     case _ => false
 
+  // ai-assisted: #18
+  // why: this check needs the clock, which the service has and Listing doesn't
+  private def checkInFuture(time: LocalDateTime): Either[AppError, Unit] =
+    if time.isAfter(now()) then Right(()) else Left(FieldError(PickupTimeField, "must be in the future"))
+
   private def checkOwner(isOwner: Boolean, action: ListingAction): Either[AppError, Unit] =
     if isOwner then Right(()) else Left(NotYourListing(action))
 
@@ -110,6 +116,7 @@ class ListingService private (
 /** Starts the service from saved data. */
 object ListingService:
   private val NoId = 0
+  private val PickupTimeField = "Pickup time"
 
   /** Loads the saved listings, or gives the error if they can't be read. `now` is the clock the service uses. */
   def open(

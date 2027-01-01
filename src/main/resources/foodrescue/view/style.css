@@ -16,7 +16,7 @@
     -fx-focus-color: -brand;
     -fx-faint-focus-color: transparent;
     -fx-text-background-color: -text;
-    -fx-selection-bar-non-focused: -brand-light;
+    -fx-selection-bar-non-focused: #c5dfcc;
 
     /* No font is named, so Windows and Mac each use their own system font */
     -fx-font-size: 14px;
@@ -186,4 +186,63 @@
 .welcome-text {
     -fx-text-fill: -brand-light;
     -fx-font-size: 15px;
+}
+
+/* ---------- Tabs ---------- */
+
+/* ai-assisted: #19 */
+/* why: a green line marks the open tab, so it is clear without the grey boxes JavaFX draws by default */
+.tab-pane .tab-header-background {
+    -fx-background-color: transparent;
+}
+
+.tab-pane .tab-header-area {
+    -fx-padding: 0;
+}
+
+.tab {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent -line transparent;
+    -fx-border-width: 3px;
+    -fx-padding: 6px 16px;
+    -fx-cursor: hand;
+}
+
+.tab .tab-label {
+    -fx-text-fill: -text-soft;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.tab:hover {
+    -fx-background-color: -brand-light;
+}
+
+.tab:selected {
+    -fx-border-color: transparent transparent -brand transparent;
+}
+
+.tab:selected .tab-label {
+    -fx-text-fill: -brand;
+}
+
+/* Shows keyboard users that the arrow keys will change the tab */
+.tab-pane:focused .tab:selected {
+    -fx-border-color: transparent transparent -focus transparent;
+}
+
+.tab-pane:focused .tab:selected .focus-indicator {
+    -fx-border-color: transparent;
+}
+
+/* Leaves a gap between the tabs and the card */
+.tab-pane .tab-content-area {
+    -fx-padding: 16px 0 0 0;
+}
+
+/* A tab cuts off a shadow at its edges, so cards inside one get a border instead */
+.tab-pane .card {
+    -fx-effect: null;
+    -fx-border-color: -line;
+    -fx-border-radius: 12px;
 }

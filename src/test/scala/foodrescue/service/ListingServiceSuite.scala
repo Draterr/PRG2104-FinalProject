@@ -74,6 +74,12 @@ class ListingServiceSuite extends munit.FunSuite:
     val result = setup.service.claim(1, otherCharity, pickupTime)
     assertEquals(result.left.map(_.message), Left("You can't claim a listing that is Claimed."))
 
+  test("a pickup time that has already passed is refused"):
+    val setup = Setup()
+    val expected = Left(FieldError("Pickup time", "must be in the future"))
+    assertEquals(setup.service.claim(1, charity, noon.minusMinutes(1)), expected)
+    assertEquals(setup.statuses, List[Status](Status.Available))
+
   test("an unknown id is an error"):
     assertEquals(Setup().service.cancel(99, charity), Left(ListingNotFound(99)))
 

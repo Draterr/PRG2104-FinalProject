@@ -1,13 +1,13 @@
 // Poon Chun Lok, 24134157
 package foodrescue.controller
 
+import foodrescue.controller.TableHelper.fillColumn
 import foodrescue.model.{Category, Donor, Listing}
 import foodrescue.service.ListingService
 import javafx.fxml.FXML
 import javafx.scene.control.{ComboBox, DatePicker, Label, TableColumn, TableView, TextField}
 import scala.compiletime.uninitialized
 import scalafx.Includes.*
-import scalafx.beans.property.StringProperty
 import scalafx.collections.ObservableBuffer
 import scalafx.collections.transformation.FilteredBuffer
 
@@ -73,9 +73,6 @@ class DonorController(donor: Donor, listingService: ListingService, logOutAction
     fillColumn(statusColumn, listing => listing.status.name)
     fillColumn(charityColumn, listing => listing.pickup.map(_.charity.name).getOrElse(""))
     listingTable.items = new FilteredBuffer(listingService.listings, (listing: Listing) => listing.donor == donor)
-
-  private def fillColumn(column: TableColumn[Listing, String], text: Listing => String): Unit =
-    column.cellValueFactory = row => StringProperty(text(row.value))
 
 /** The words this screen uses. */
 object DonorController:

@@ -1,8 +1,8 @@
 // Poon Chun Lok, 24134157
 package foodrescue
 
-import foodrescue.controller.{DonorController, LoginController}
-import foodrescue.model.{AppError, Donor, User}
+import foodrescue.controller.{CharityController, DonorController, LoginController}
+import foodrescue.model.{AppError, Charity, Donor, User}
 import foodrescue.service.{ListingService, UserService}
 import foodrescue.service.csv.{CsvListingRepository, CsvUserRepository}
 import javafx.fxml.FXMLLoader
@@ -60,7 +60,7 @@ object MainApp extends JFXApp3:
 
   private def showHome(user: User, listingService: ListingService, logOut: () => Unit): Unit = user match
     case donor: Donor => showScreen("Donor", DonorController(donor, listingService, logOut))
-    case _ => () // The charity screen comes next
+    case charity: Charity => showScreen("Charity", CharityController(charity, listingService, logOut))
 
   // why: if saving fails, nothing changes and the next check tries again, so the error doesn't need showing
   private def startExpiryCheck(listingService: ListingService): Unit =

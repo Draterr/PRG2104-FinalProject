@@ -21,9 +21,13 @@ class FormTextSuite extends munit.FunSuite:
   test("joins a date and a time"):
     assertEquals(FormText.readDateTime("Time", Some(day), "18:00"), Right(LocalDateTime.of(2027, 1, 5, 18, 0)))
 
+  test("accepts an hour with one digit or two"):
+    val expected = Right(LocalDateTime.of(2027, 1, 5, 1, 0))
+    List("1:00", "01:00").foreach(text => assertEquals(FormText.readDateTime("Time", Some(day), text), expected))
+
   test("refuses a missing date"):
     assertEquals(FormText.readDateTime("Time", None, "18:00"), Left(FieldError("Time", "needs a date")))
 
   test("refuses a time that doesn't exist or isn't a time"):
     val refused = Left(FieldError("Time", "must look like 18:00"))
-    List("25:00", "6pm", "").foreach(text => assertEquals(FormText.readDateTime("Time", Some(day), text), refused))
+    List("25:00", "24:00", "1:5", "6pm", "").foreach(text => assertEquals(FormText.readDateTime("Time", Some(day), text), refused))
