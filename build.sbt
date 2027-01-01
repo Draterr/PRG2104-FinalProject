@@ -21,5 +21,7 @@ lazy val root = (project in file("."))
     libraryDependencies ++= Seq("base", "controls", "fxml", "graphics")
       .map(m => "org.openjfx" % s"javafx-$m" % "21.0.4" classifier javafxPlatform),
     scalacOptions ++= Seq("-deprecation", "-feature", "-Wunused:all"),
+    // FXMLLoader fills in the @FXML fields at run time, so the compiler wrongly thinks nothing sets them
+    scalacOptions += "-Wconf:msg=unset private variable:s",
     fork := true
   )
