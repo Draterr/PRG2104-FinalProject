@@ -14,7 +14,12 @@ import scalafx.collections.transformation.FilteredBuffer
 // ai-assisted: #18
 // why: the search rules stay in ListingService.browse, and this only runs it again when a filter or a listing changes
 /** Runs Charity.fxml, where a charity finds food, claims it, and cancels claims. */
-class CharityController(charity: Charity, listingService: ListingService, logOutAction: () => Unit):
+class CharityController(
+    charity: Charity,
+    listingService: ListingService,
+    openDashboardAction: () => Unit,
+    logOutAction: () => Unit
+):
   import CharityController.*
 
   @FXML private var greetingLabel: Label = uninitialized
@@ -76,6 +81,9 @@ class CharityController(charity: Charity, listingService: ListingService, logOut
         listingService.cancel(selected.id, charity) match
           case Right(listing) => Feedback.showSuccess(statusLabel, s"Your claim on ${listing.food.name} is cancelled.")
           case Left(error) => Feedback.showError(statusLabel, error.message)
+
+  /** Runs when Dashboard is clicked. */
+  @FXML def openDashboard(): Unit = openDashboardAction()
 
   // why: without the cancel, this screen would keep searching in the background after the charity has left
   /** Runs when Log out is clicked. */

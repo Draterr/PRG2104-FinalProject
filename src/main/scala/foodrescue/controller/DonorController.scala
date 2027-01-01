@@ -14,7 +14,12 @@ import scalafx.collections.transformation.FilteredBuffer
 // ai-assisted: #17
 // why: the table watches the service's listings, so no handler has to refresh it
 /** Runs Donor.fxml, where a donor posts food and marks it collected. */
-class DonorController(donor: Donor, listingService: ListingService, logOutAction: () => Unit):
+class DonorController(
+    donor: Donor,
+    listingService: ListingService,
+    openDashboardAction: () => Unit,
+    logOutAction: () => Unit
+):
   import DonorController.*
 
   @FXML private var greetingLabel: Label = uninitialized
@@ -62,6 +67,9 @@ class DonorController(donor: Donor, listingService: ListingService, logOutAction
         listingService.collect(selected.id, donor) match
           case Right(listing) => Feedback.showSuccess(statusLabel, s"${listing.food.name} is collected. Thank you!")
           case Left(error) => Feedback.showError(statusLabel, error.message)
+
+  /** Runs when Dashboard is clicked. */
+  @FXML def openDashboard(): Unit = openDashboardAction()
 
   /** Runs when Log out is clicked. */
   @FXML def logOut(): Unit = logOutAction()

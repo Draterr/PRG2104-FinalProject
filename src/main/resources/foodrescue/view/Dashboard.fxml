@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- ai-assisted: #20 -->
+<!-- why: this opens in its own window, so the charts can be seen changing while someone uses the app -->
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="foodrescue.controller.DashboardController"
+      prefWidth="900" prefHeight="680" stylesheets="@style.css" styleClass="screen">
+    <Label fx:id="totalLabel" styleClass="heading"/>
+
+    <!-- ai-assisted: #22 -->
+    <!-- why: the numbers people need first are the biggest, and the charts below give the detail -->
+    <HBox styleClass="row">
+        <VBox prefWidth="220" HBox.hgrow="ALWAYS" styleClass="card, main-card">
+            <Label fx:id="availableLabel" styleClass="big-number"/>
+            <Label text="Available now"/>
+        </VBox>
+        <VBox prefWidth="160" HBox.hgrow="ALWAYS" styleClass="card">
+            <Label fx:id="claimedLabel" styleClass="big-number"/>
+            <Label text="Claimed"/>
+        </VBox>
+        <VBox prefWidth="160" HBox.hgrow="ALWAYS" styleClass="card">
+            <Label fx:id="collectedLabel" styleClass="big-number"/>
+            <Label text="Collected"/>
+        </VBox>
+        <VBox prefWidth="160" HBox.hgrow="ALWAYS" styleClass="card">
+            <Label fx:id="expiredLabel" styleClass="big-number, warning-number"/>
+            <Label text="Expired"/>
+        </VBox>
+    </HBox>
+    <HBox VBox.vgrow="ALWAYS" styleClass="row">
+        <VBox prefWidth="400" HBox.hgrow="ALWAYS" styleClass="card">
+            <BarChart fx:id="categoryChart" title="Listings per food category" legendVisible="false" animated="false"
+                      VBox.vgrow="ALWAYS">
+                <xAxis>
+                    <CategoryAxis/>
+                </xAxis>
+                <yAxis>
+                    <NumberAxis tickLabelsVisible="false" tickMarkVisible="false" minorTickVisible="false"/>
+                </yAxis>
+            </BarChart>
+        </VBox>
+        <VBox prefWidth="400" HBox.hgrow="ALWAYS" styleClass="card">
+            <BarChart fx:id="charityChart" title="Listings accepted per charity" legendVisible="false" animated="false"
+                      VBox.vgrow="ALWAYS">
+                <xAxis>
+                    <CategoryAxis/>
+                </xAxis>
+                <yAxis>
+                    <NumberAxis tickLabelsVisible="false" tickMarkVisible="false" minorTickVisible="false"/>
+                </yAxis>
+            </BarChart>
+        </VBox>
+    </HBox>
+</VBox>

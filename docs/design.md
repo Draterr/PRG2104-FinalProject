@@ -32,7 +32,7 @@ The service then saves through the repository.
 - **Browse and filter** - users can browse surplus listings and filter them by name, quantity and category
 - **Claim and schedule pickup** - a charity claims a listing and picks a collection time before the collect-by time
 - **Status tracking** - users can follow a listing from Available → Claimed → Collected, or see that it Expired
-- **Analytics dashboard** - live charts showing listings per food category, listings per status and listings accepted per charity
+- **Analytics dashboard** - live status counts, and live charts showing listings per food category and listings accepted per charity
 
 ## Key Classes and Abstractions
 ### Model

@@ -17,6 +17,7 @@
     <HBox alignment="CENTER_LEFT" styleClass="row">
         <Label fx:id="greetingLabel" styleClass="heading"/>
         <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Dashboard" onAction="#openDashboard"/>
         <Button text="Log out" onAction="#logOut"/>
     </HBox>
     <Label fx:id="statusLabel" wrapText="true" maxWidth="Infinity"/>
