@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- ai-assisted: #16 -->
+<!-- why: the left panel keeps its width and the form side grows, so the window can be resized without fixed positions -->
+<HBox xmlns:fx="http://javafx.com/fxml" fx:controller="foodrescue.controller.LoginController">
+    <VBox alignment="CENTER_LEFT" minWidth="340" maxWidth="340" styleClass="welcome-panel">
+        <Label text="Good food belongs on plates" wrapText="true" styleClass="welcome-title"/>
+        <Label text="Donors post the food they have left over. Charities claim it and collect it in time."
+               wrapText="true" styleClass="welcome-text"/>
+    </VBox>
+
+    <VBox alignment="CENTER" HBox.hgrow="ALWAYS" styleClass="screen">
+        <VBox styleClass="card" maxWidth="440">
+            <Label text="Log in" styleClass="heading"/>
+            <VBox styleClass="form-group">
+                <Label text="Name"/>
+                <HBox styleClass="row">
+                    <TextField fx:id="loginNameField" promptText="Your charity or business name" onAction="#login"
+                               HBox.hgrow="ALWAYS"/>
+                    <Button text="Log in" onAction="#login" styleClass="main-button"/>
+                </HBox>
+            </VBox>
+
+            <Separator/>
+
+            <Label text="New here? Register" styleClass="heading"/>
+            <HBox styleClass="row">
+                <fx:define>
+                    <ToggleGroup fx:id="userType"/>
+                </fx:define>
+                <RadioButton fx:id="charityRadio" text="Charity" toggleGroup="$userType" selected="true"/>
+                <RadioButton fx:id="donorRadio" text="Donor" toggleGroup="$userType"/>
+            </HBox>
+            <VBox styleClass="form-group">
+                <Label text="Name"/>
+                <TextField fx:id="newNameField" onAction="#register"/>
+            </VBox>
+            <!-- Only the box for the chosen kind of user is shown -->
+            <VBox styleClass="form-group" visible="${charityRadio.selected}" managed="${charityRadio.selected}">
+                <Label text="Registration number"/>
+                <TextField fx:id="regNoField" onAction="#register"/>
+            </VBox>
+            <VBox styleClass="form-group" visible="${donorRadio.selected}" managed="${donorRadio.selected}">
+                <Label text="Address"/>
+                <TextField fx:id="addressField" onAction="#register"/>
+            </VBox>
+            <Button text="Register" onAction="#register"/>
+
+            <Label fx:id="statusLabel" wrapText="true" maxWidth="Infinity"/>
+        </VBox>
+    </VBox>
+</HBox>
