@@ -1,8 +1,8 @@
 // Poon Chun Lok, 24134157
 package foodrescue.service
 
-import foodrescue.model.{AppError, Category, Charity, Donor, Listing, Pickup, Status}
-import foodrescue.model.AppError.{FieldError, FileError, ListingNotFound}
+import foodrescue.model.{AppError, Category, Charity, Donor, Listing, ListingAction, Pickup, Status}
+import foodrescue.model.AppError.{FieldError, FileError, ListingNotFound, NotYourListing}
 import java.time.LocalDateTime
 
 // ai-assisted: #12
@@ -11,6 +11,7 @@ import java.time.LocalDateTime
 class ListingServiceSuite extends munit.FunSuite:
 
   private val donor = Donor(1, "Corner Bakery", "1 Main Street")
+  private val otherDonor = Donor(4, "City Market", "9 Market Road")
   private val charity = Charity(2, "Food For All", "REG-001")
   private val otherCharity = Charity(3, "Soup Kitchen", "REG-002")
   private val noon = LocalDateTime.of(2027, 1, 5, 12, 0)
@@ -63,9 +64,9 @@ class ListingServiceSuite extends munit.FunSuite:
     val setup = Setup()
     val claimedStatus = Status.Claimed(Pickup(charity, pickupTime))
     assertEquals(setup.service.claim(1, charity, pickupTime).map(_.status), Right(claimedStatus))
-    assertEquals(setup.service.cancel(1).map(_.status), Right(Status.Available))
+    assertEquals(setup.service.cancel(1, charity).map(_.status), Right(Status.Available))
     assertEquals(setup.service.claim(1, otherCharity, pickupTime).isRight, true)
-    assertEquals(setup.service.collect(1).map(_.status), Right(Status.Collected(Pickup(otherCharity, pickupTime))))
+    assertEquals(setup.service.collect(1, donor).map(_.status), Right(Status.Collected(Pickup(otherCharity, pickupTime))))
 
   test("a second charity can't claim a claimed listing"):
     val setup = Setup()
@@ -74,7 +75,25 @@ class ListingServiceSuite extends munit.FunSuite:
     assertEquals(result.left.map(_.message), Left("You can't claim a listing that is Claimed."))
 
   test("an unknown id is an error"):
-    assertEquals(Setup().service.cancel(99), Left(ListingNotFound(99)))
+    assertEquals(Setup().service.cancel(99, charity), Left(ListingNotFound(99)))
+
+  // ai-assisted: #13
+  // why: each test also checks the status, so a refused action can't quietly change the listing
+  test("only the charity that claimed a listing can cancel it"):
+    val setup = Setup()
+    setup.service.claim(1, charity, pickupTime)
+    assertEquals(setup.service.cancel(1, otherCharity), Left(NotYourListing(ListingAction.Cancel)))
+    assertEquals(setup.statuses, List[Status](Status.Claimed(Pickup(charity, pickupTime))))
+
+  test("only the donor who posted a listing can mark it collected"):
+    val setup = Setup()
+    setup.service.claim(1, charity, pickupTime)
+    assertEquals(setup.service.collect(1, otherDonor), Left(NotYourListing(ListingAction.Collect)))
+    assertEquals(setup.statuses, List[Status](Status.Claimed(Pickup(charity, pickupTime))))
+
+  test("cancelling an unclaimed listing says it isn't claimed, not that it belongs to someone else"):
+    val result = Setup().service.cancel(1, charity)
+    assertEquals(result.left.map(_.message), Left("You can't cancel a listing that is Available."))
 
   test("nothing expires before the collect-by time"):
     val setup = Setup()
@@ -88,7 +107,7 @@ class ListingServiceSuite extends munit.FunSuite:
     setup.post("Soup", 8, Category.CookedMeal)
     setup.service.claim(2, charity, pickupTime)
     setup.service.claim(3, charity, pickupTime)
-    setup.service.collect(3)
+    setup.service.collect(3, donor)
     setup.time = collectBy
     assertEquals(setup.service.expireOverdue(), Right(()))
     val collected = Status.Collected(Pickup(charity, pickupTime))

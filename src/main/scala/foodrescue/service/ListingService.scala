@@ -1,8 +1,8 @@
 // Poon Chun Lok, 24134157
 package foodrescue.service
 
-import foodrescue.model.{AppError, Category, Charity, Donor, Food, Listing, Repository, Status}
-import foodrescue.model.AppError.ListingNotFound
+import foodrescue.model.{AppError, Category, Charity, Donor, Food, Listing, ListingAction, Repository, Status}
+import foodrescue.model.AppError.{ListingNotFound, NotYourListing}
 import java.time.LocalDateTime
 import javafx.collections.FXCollections
 import scalafx.collections.ObservableBuffer
@@ -50,13 +50,31 @@ class ListingService private (
   // why: the every-minute check can be up to a minute late, so overdue food is expired before anyone can claim it
   /** Reserves a listing for a charity. */
   def claim(id: Int, charity: Charity, time: LocalDateTime): Either[AppError, Listing] =
-    expireOverdue().flatMap(_ => change(id, listing => listing.claim(charity, time)))
+    for
+      _ <- expireOverdue()
+      listing <- find(id)
+      claimed <- listing.claim(charity, time)
+      _ <- replace(claimed)
+    yield claimed
 
-  /** Gives up a claim, so other charities can claim the listing. */
-  def cancel(id: Int): Either[AppError, Listing] = change(id, listing => listing.cancel())
+  // why: the rule is checked here and not by hiding buttons, so no screen can get around it
+  /** Gives up a claim, so other charities can claim the listing. Only the charity that claimed it can do this. */
+  def cancel(id: Int, charity: Charity): Either[AppError, Listing] =
+    for
+      listing <- find(id)
+      cancelled <- listing.cancel()
+      _ <- checkOwner(isClaimedBy(listing, charity), ListingAction.Cancel)
+      _ <- replace(cancelled)
+    yield cancelled
 
-  /** Records that the food was picked up. */
-  def collect(id: Int): Either[AppError, Listing] = change(id, listing => listing.collect())
+  /** Records that the food was picked up. Only the donor who posted it can do this. */
+  def collect(id: Int, donor: Donor): Either[AppError, Listing] =
+    for
+      listing <- find(id)
+      collected <- listing.collect()
+      _ <- checkOwner(listing.donor == donor, ListingAction.Collect)
+      _ <- replace(collected)
+    yield collected
 
   /** Expires every listing past its collect-by time. The app calls this at startup and every minute. */
   def expireOverdue(): Either[AppError, Unit] =
@@ -69,17 +87,21 @@ class ListingService private (
   // why: Collected and Expired refuse to expire, so those listings stay as they are
   private def expireIfAllowed(listing: Listing): Listing = listing.expire().getOrElse(listing)
 
+  private def isClaimedBy(listing: Listing, charity: Charity): Boolean = listing.status match
+    case Status.Claimed(pickup) => pickup.charity == charity
+    case _ => false
+
+  private def checkOwner(isOwner: Boolean, action: ListingAction): Either[AppError, Unit] =
+    if isOwner then Right(()) else Left(NotYourListing(action))
+
   private def nextId: Int = allListings.map(_.id).maxOption.getOrElse(NoId) + 1
 
   private def find(id: Int): Either[AppError, Listing] =
     allListings.find(listing => listing.id == id).toRight(ListingNotFound(id))
 
-  private def change(id: Int, move: Listing => Either[AppError, Listing]): Either[AppError, Listing] =
-    for
-      listing <- find(id)
-      changed <- move(listing)
-      _ <- save(allListings.toList.map(other => if other.id == id then changed else other))
-    yield changed
+  /** Saves the list with this listing swapped in for the old one that has the same id. */
+  private def replace(changed: Listing): Either[AppError, Unit] =
+    save(allListings.toList.map(other => if other.id == changed.id then changed else other))
 
   // why: the file is saved first, so if that fails the screen still shows what is really saved
   private def save(updated: List[Listing]): Either[AppError, Unit] =

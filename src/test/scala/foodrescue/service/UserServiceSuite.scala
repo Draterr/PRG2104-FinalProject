@@ -74,3 +74,8 @@ class UserServiceSuite extends munit.FunSuite:
     service.users.onChange { changes += 1 }
     service.registerDonor("Corner Bakery", "1 Main Street")
     assertEquals(changes, 1)
+
+  test("screens can't change the users"):
+    val service = serviceWithUsers()
+    intercept[UnsupportedOperationException]:
+      service.users.clear()
