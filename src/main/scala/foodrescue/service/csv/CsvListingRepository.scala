@@ -9,6 +9,7 @@ import scala.util.Try
 // why: rows store only user ids, so a donor's details live in one file; `findUser` turns an id back into the user
 /** Keeps listings in a CSV file. */
 class CsvListingRepository(path: String, findUser: Int => Option[User]) extends CsvRepository[Listing](path):
+  import CsvListingRepository.*
 
   override protected def header: List[String] =
     List("id", "donorId", "food", "quantity", "category", "address", "collectBy", "status", "charityId", "pickupTime")
@@ -47,10 +48,15 @@ class CsvListingRepository(path: String, findUser: Int => Option[User]) extends 
     case Status.Collected(pickup) => Some(pickup)
     case Status.Available | Status.Expired => None
 
-  // why: Claimed and Collected are only offered when there is a pickup, so a claimed row without one is refused
+  // ai-assisted: #10
+  // why: Claimed and Collected only match when there is a pickup, so a claimed row without one is refused
   private def readStatus(name: String, pickup: Option[Pickup]): Option[Status] =
-    val withPickup = pickup.toList.flatMap(found => List(Status.Claimed(found), Status.Collected(found)))
-    (List(Status.Available, Status.Expired) ++ withPickup).find(_.name == name)
+    (name, pickup) match
+      case (AvailableName, _) => Some(Status.Available)
+      case (ExpiredName, _) => Some(Status.Expired)
+      case (ClaimedName, Some(found)) => Some(Status.Claimed(found))
+      case (CollectedName, Some(found)) => Some(Status.Collected(found))
+      case _ => None
 
   private def readPickup(charityId: String, time: String): Option[Pickup] =
     for
@@ -61,3 +67,10 @@ class CsvListingRepository(path: String, findUser: Int => Option[User]) extends 
   private def readUser(id: String): Option[User] = id.toIntOption.flatMap(findUser)
 
   private def readTime(text: String): Option[LocalDateTime] = Try(LocalDateTime.parse(text)).toOption
+
+/** The words used in the status column. They must match each status's `name`, which is what gets saved. */
+object CsvListingRepository:
+  private val AvailableName = "Available"
+  private val ClaimedName = "Claimed"
+  private val CollectedName = "Collected"
+  private val ExpiredName = "Expired"
